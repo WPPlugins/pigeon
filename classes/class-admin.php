@@ -74,6 +74,9 @@ class Admin {
 		// Add our meta box for posts, pages and custom post types.
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_box' ) );
 		add_action( 'save_post', array( $this, 'save_meta_box' ) );
+
+		// Redirect to settings page on plugin activation.
+		add_action( 'activated_plugin', array( $this, 'redirect_on_activation' ) );
 	}
 
 	/**
@@ -167,7 +170,7 @@ class Admin {
 	 * @return void|int
 	 */
 	public function save_meta_box( $post_id ) {
-		if ( ! isset( $_POST[ self::NONCE_NAME ] ) ) {
+		if ( empty( $_POST[ self::NONCE_NAME ] ) ) {
 			return $post_id;
 		}
 
@@ -181,17 +184,17 @@ class Admin {
 			return $post_id;
 		}
 
-		if ( ! empty( $_POST['pigeon_content_access'] ) ) {
+		if ( isset( $_POST['pigeon_content_access'] ) ) {
 			$pigeon_content_access = intval( wp_unslash( $_POST['pigeon_content_access'] ) );
 			update_post_meta( $post_id, '_wp_pigeon_content_access', $pigeon_content_access );
 		}
 
-		if ( ! empty( $_POST['pigeon_content_price'] ) ) {
+		if ( isset( $_POST['pigeon_content_price'] ) ) {
 			$pigeon_content_price = sanitize_text_field( wp_unslash( $_POST['pigeon_content_price'] ) );
 			update_post_meta( $post_id, '_wp_pigeon_content_price', $pigeon_content_price );
 		}
 
-		if ( ! empty( $_POST['pigeon_content_value'] ) ) {
+		if ( isset( $_POST['pigeon_content_value'] ) ) {
 			$pigeon_content_value = intval( wp_unslash( $_POST['pigeon_content_value'] ) );
 			update_post_meta( $post_id, '_wp_pigeon_content_value', $pigeon_content_value );
 
@@ -201,5 +204,42 @@ class Admin {
 				update_post_meta( $post_id, '_wp_pigeon_content_prompt', 0 );
 			}
 		}
+	}
+
+	/**
+	 * Redirect on activation.
+	 *
+	 * @since 1.6.1
+	 * @param string $plugin The plugin being activated.
+	 * @return void
+	 */
+	public function redirect_on_activation( $plugin ) {
+		if ( PIGEONWP_BASENAME !== $plugin ) {
+			return;
+		}
+
+		if ( ! is_admin() ) {
+			return;
+		}
+
+		if ( is_network_admin() ) {
+			return;
+		}
+
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			return;
+		}
+
+		$action = '';
+		if ( ! empty( $_REQUEST['action'] ) ) { // @phpcs:ignore
+			$action = sanitize_text_field( wp_unslash( $_REQUEST['action'] ) ); // @phpcs:ignore
+		}
+
+		if ( ! empty( $_REQUEST['activate-multi'] ) || 'activate-selected' === $action ) { // @phpcs:ignore
+			return;
+		}
+
+		wp_safe_redirect( admin_url( 'options-general.php?page=' . self::MENU_SLUG ) );
+		exit;
 	}
 }

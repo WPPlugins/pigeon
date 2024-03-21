@@ -1,9 +1,9 @@
-=== Pigeon ===
-Contributors: 
+=== Pigeon Paywall ===
+Contributors: pigeonplatform, sabramedia, mattgeri
 Tags: pigeon, paywall, restrict content, protect posts
 Requires at least: 5.9
-Tested up to: 6.3.2
-Stable tag: 1.6
+Tested up to: 6.4.3
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,11 @@ rewrite ^wp-content/uploads/(.*\.pdf)$ "index.php?pdf_download=$1" last;
 ```
 
 == Changelog ==
+= 1.6.1 =
+* Fix plugin settings link on the plugin listings page
+* Show steps to get setup with Pigeon if a domain has not been added yet
+* Fixed a bug where the metered access metabox was not saving the first value
+
 = 1.6 =
 * Large refactor of codebase to be WordPress Coding Standards compliant
 * Include correct .POT translation file
